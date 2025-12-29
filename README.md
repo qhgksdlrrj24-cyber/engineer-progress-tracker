@@ -36,6 +36,45 @@ npm run dev
 npm run build
 ```
 
+## GitHub에 배포하기
+
+### 방법 1: 완전 자동 배포 (권장)
+
+```bash
+./auto-deploy.sh
+```
+
+이 스크립트는 다음을 자동으로 수행합니다:
+- GitHub 저장소 자동 생성
+- 코드 자동 푸시
+- GitHub Pages 자동 설정
+
+**필요한 것:**
+- GitHub Personal Access Token ([생성하기](https://github.com/settings/tokens/new))
+  - 권한: `repo` (모든 권한 체크)
+
+### 방법 2: 수동 배포
+
+1. GitHub에서 저장소 생성
+   - https://github.com/new 접속
+   - Repository name: `engineer-progress-tracker`
+   - Public 선택
+   - README, .gitignore, license 추가하지 않기
+
+2. 코드 푸시
+```bash
+git remote add origin https://github.com/YOUR_USERNAME/engineer-progress-tracker.git
+git push -u origin main
+```
+
+3. GitHub Pages 설정
+   - 저장소 Settings > Pages
+   - Source를 "GitHub Actions"로 설정
+   - 자동으로 배포됩니다
+
+4. 접속
+   - 약 1-2분 후: `https://YOUR_USERNAME.github.io/engineer-progress-tracker/`
+
 ## 사용 방법
 
 1. **학습하기/문제풀기 체크**: 각 범위별로 학습과 문제풀이 완료 시 체크박스 클릭
