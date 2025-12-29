@@ -13,6 +13,21 @@ interface Progress {
   currentRound: number
 }
 
+const generateRanges = (max: number): Range[] => {
+  const ranges: Range[] = []
+  for (let i = 1; i <= max; i += 10) {
+    const end = Math.min(i + 9, max)
+    ranges.push({
+      id: `${i}-${end}`,
+      start: i,
+      end: end,
+      study: false,
+      practice: false
+    })
+  }
+  return ranges
+}
+
 function App() {
   const [progress, setProgress] = useState<Progress>(() => {
     const saved = localStorage.getItem('engineerProgress')
@@ -20,18 +35,7 @@ function App() {
       return JSON.parse(saved)
     }
     return {
-      ranges: [
-        { id: '1-10', start: 1, end: 10, study: false, practice: false },
-        { id: '11-20', start: 11, end: 20, study: false, practice: false },
-        { id: '21-30', start: 21, end: 30, study: false, practice: false },
-        { id: '31-40', start: 31, end: 40, study: false, practice: false },
-        { id: '41-50', start: 41, end: 50, study: false, practice: false },
-        { id: '51-60', start: 51, end: 60, study: false, practice: false },
-        { id: '61-70', start: 61, end: 70, study: false, practice: false },
-        { id: '71-80', start: 71, end: 80, study: false, practice: false },
-        { id: '81-90', start: 81, end: 90, study: false, practice: false },
-        { id: '91-100', start: 91, end: 100, study: false, practice: false },
-      ],
+      ranges: generateRanges(250),
       currentRound: 1,
     }
   })
@@ -76,9 +80,26 @@ function App() {
     }
   }
 
-  const studyCompleted = progress.ranges.filter(r => r.study).length
-  const practiceCompleted = progress.ranges.filter(r => r.practice).length
+  const addMoreRanges = () => {
+    const lastRange = progress.ranges[progress.ranges.length - 1]
+    const newStart = lastRange.end + 1
+    const newEnd = newStart + 9
+    const newRange: Range = {
+      id: `${newStart}-${newEnd}`,
+      start: newStart,
+      end: newEnd,
+      study: false,
+      practice: false
+    }
+    setProgress(prev => ({
+      ...prev,
+      ranges: [...prev.ranges, newRange]
+    }))
+  }
+
   const totalRanges = progress.ranges.length
+  const completedRanges = progress.ranges.filter(r => r.study && r.practice).length
+  const totalProgress = Math.round((completedRanges / totalRanges) * 100)
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 py-8 px-4">
@@ -91,18 +112,15 @@ function App() {
             <p className="text-gray-600">체계적인 학습과 문제풀이로 합격을 향해!</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
             <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white">
               <div className="text-sm font-semibold mb-2">현재 회독</div>
               <div className="text-4xl font-bold">{progress.currentRound}회독</div>
             </div>
             <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white">
-              <div className="text-sm font-semibold mb-2">학습 완료</div>
-              <div className="text-4xl font-bold">{studyCompleted}/{totalRanges}</div>
-            </div>
-            <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white">
-              <div className="text-sm font-semibold mb-2">문제 완료</div>
-              <div className="text-4xl font-bold">{practiceCompleted}/{totalRanges}</div>
+              <div className="text-sm font-semibold mb-2">전체 진행률</div>
+              <div className="text-4xl font-bold">{totalProgress}%</div>
+              <div className="text-sm mt-2 opacity-90">{completedRanges}/{totalRanges} 범위 완료</div>
             </div>
           </div>
 
@@ -192,6 +210,12 @@ function App() {
           </div>
 
           <div className="flex gap-4">
+            <button
+              onClick={addMoreRanges}
+              className="flex-1 bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
+            >
+              범위 추가 (+10)
+            </button>
             <button
               onClick={resetProgress}
               className="flex-1 bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-lg transition duration-200"
